@@ -6,7 +6,8 @@ import pointInFreehand from './pointInFreehand.js';
  * @name calculateFreehandStatistics
  *
  * @param {Object} sp An array of the pixel data.
- * @param {Object} boundingBox Rectangular box enclosing the polygon.
+ * @param {Object} boundingBox Box of whole pixels enclosing the polygon. A pixel
+ *   counts when its centre, half a pixel in from its corner, is inside.
  * @param {Object} dataHandles Data object associated with the tool.
  * @returns {Object} Object containing the derived statistics.
  */
@@ -65,8 +66,8 @@ function getSum(sp, boundingBox, dataHandles) {
       x++
     ) {
       const point = {
-        x,
-        y,
+        x: x + 0.5,
+        y: y + 0.5,
       };
 
       sumPointIfInFreehand(dataHandles, point, sum, sp[index]);

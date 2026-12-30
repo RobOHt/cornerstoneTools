@@ -305,20 +305,30 @@ export default class FreehandRoiTool extends BaseAnnotationTool {
     // First, make sure this is not a color image, since no mean / standard
     // Deviation will be calculated for color images.
     if (!image.color) {
+      // The bounds fall between pixels, so widen them to whole pixels, inside the image
+      const left = Math.max(0, Math.floor(bounds.left));
+      const top = Math.max(0, Math.floor(bounds.bottom));
+      const pixelBox = {
+        left,
+        top,
+        width: Math.min(image.width, Math.ceil(bounds.right)) - left,
+        height: Math.min(image.height, Math.ceil(bounds.top)) - top,
+      };
+
       // Retrieve the array of pixels that the ROI bounds cover
       const pixels = external.cornerstone.getPixels(
         element,
-        polyBoundingBox.left,
-        polyBoundingBox.top,
-        polyBoundingBox.width,
-        polyBoundingBox.height
+        pixelBox.left,
+        pixelBox.top,
+        pixelBox.width,
+        pixelBox.height
       );
 
       // Calculate the mean & standard deviation from the pixels and the object shape
       meanStdDev = calculateFreehandStatistics.call(
         this,
         pixels,
-        polyBoundingBox,
+        pixelBox,
         data.handles.points
       );
 
@@ -342,8 +352,9 @@ export default class FreehandRoiTool extends BaseAnnotationTool {
         };
       }
 
-      // If the mean and standard deviation values are sane, store them for later retrieval
-      if (meanStdDev && !isNaN(meanStdDev.mean)) {
+      // If the mean and standard deviation values are sane, store them for later retrieval.
+      // Without any pixel inside there is no mean, and 0 would read as water.
+      if (meanStdDev && meanStdDev.count > 0 && !isNaN(meanStdDev.mean)) {
         data.meanStdDev = meanStdDev;
         data.meanStdDevSUV = meanStdDevSUV;
       }

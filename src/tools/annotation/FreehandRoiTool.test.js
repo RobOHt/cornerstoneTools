@@ -289,7 +289,7 @@ describe('pointInFreehand.js away from the diagonal', function() {
   });
 
   it.each(places)('counts the same pixels at %i, %i as anywhere', (x, y) => {
-    const boundingBox = { left: x - 8.5, top: y - 8.5, width: 18, height: 18 };
+    const boundingBox = { left: x - 9, top: y - 9, width: 18, height: 18 };
     const pixels = new Array(18 * 18).fill(1);
     const { count } = calculateFreehandStatistics(
       pixels,
@@ -444,5 +444,23 @@ describe('calculateFreehandStatistics.js', function() {
     expect(statisticsObj.mean).toBeCloseTo(2.0, 5);
     expect(statisticsObj.variance).toBeCloseTo(2.0, 5);
     expect(statisticsObj.stdDev).toBeCloseTo(Math.sqrt(2.0), 5);
+  });
+});
+
+describe('contour statistics on whole pixels', function() {
+  it('counts a pixel when its centre is inside, wherever the box starts', () => {
+    // 3 x 3 pixels, drawn a little off the grid, with one bright neighbour
+    const points = [[1.9, 1.9], [5.1, 1.9], [5.1, 5.1], [1.9, 5.1]].map(
+      ([x, y]) => new FreehandHandleData({ x, y })
+    );
+    const pixels = new Array(5 * 5).fill(7);
+
+    pixels[0] = 1000;
+
+    const boundingBox = { left: 1, top: 1, width: 5, height: 5 };
+    const stats = calculateFreehandStatistics(pixels, boundingBox, points);
+
+    expect(stats.count).toBe(9);
+    expect(stats.max).toBe(7);
   });
 });
