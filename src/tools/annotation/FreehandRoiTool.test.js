@@ -302,6 +302,32 @@ describe('pointInFreehand.js away from the diagonal', function() {
   });
 });
 
+describe('pointInFreehand.js on rows that pass through a vertex', function() {
+  // Vertices sit on whole canvas pixels, so at 1x, 2x or 4x zoom, or in an
+  // outline that was saved elsewhere, they share their y with the tested rows.
+  const points = [
+    [100, 300],
+    [106, 303],
+    [110, 310],
+    [104, 316],
+    [97, 308],
+  ].map(([x, y]) => new FreehandHandleData({ x, y }));
+
+  it.each([[103, 303], [103, 308], [103, 310]])(
+    'finds %i, %i inside',
+    (x, y) => {
+      expect(pointInFreehand(points, { x, y })).toBe(true);
+    }
+  );
+
+  it.each([[90, 303], [90, 308], [115, 308], [115, 310]])(
+    'finds %i, %i outside',
+    (x, y) => {
+      expect(pointInFreehand(points, { x, y })).toBe(false);
+    }
+  );
+});
+
 describe('freehandArea.js', function() {
   // A unit square
   const dataHandles = [
@@ -414,6 +440,7 @@ describe('calculateFreehandStatistics.js', function() {
       dataHandles
     );
 
+    expect(statisticsObj.count).toBe(75);
     expect(statisticsObj.mean).toBeCloseTo(2.0, 5);
     expect(statisticsObj.variance).toBeCloseTo(2.0, 5);
     expect(statisticsObj.stdDev).toBeCloseTo(Math.sqrt(2.0), 5);

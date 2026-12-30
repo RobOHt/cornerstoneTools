@@ -27,7 +27,7 @@ export default function(dataHandles, location) {
 }
 
 /**
- * Returns true if the y-position yp is enclosed within y-positions y1 and y2.
+ * Returns true if the y-position yp is between y-positions y1 and y2, including the lower of the two.
  * @private
  * @method
  * @name isEnclosedY
@@ -38,11 +38,9 @@ export default function(dataHandles, location) {
  * @returns {boolean} True if the y-position yp is enclosed within y-positions y1 and y2.
  */
 function isEnclosedY(yp, y1, y2) {
-  if ((y1 < yp && yp < y2) || (y2 < yp && yp < y1)) {
-    return true;
-  }
-
-  return false;
+  // Counts one end of the edge and not the other. A row that passes exactly
+  // through a vertex then crosses the outline once there, not zero times.
+  return y1 <= yp !== y2 <= yp;
 }
 
 /**
