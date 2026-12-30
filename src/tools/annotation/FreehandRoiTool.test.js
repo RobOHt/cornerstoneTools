@@ -272,6 +272,36 @@ describe('pointInFreehand.js', function() {
   });
 });
 
+describe('pointInFreehand.js away from the diagonal', function() {
+  // The unit square above has no sloped edges, so it cannot notice when the
+  // slope of an edge is measured from the wrong coordinate.
+  const diamondAt = (x, y) =>
+    [[0, -8.25], [8.25, 0], [0, 8.25], [-8.25, 0]].map(
+      ([dx, dy]) => new FreehandHandleData({ x: x + dx, y: y + dy })
+    );
+
+  const places = [[100, 400], [400, 100], [256, 256], [40, 60], [470, 455]];
+
+  it.each(places)('finds the middle of a diamond at %i, %i', (x, y) => {
+    expect(pointInFreehand(diamondAt(x, y), { x: x + 0.5, y: y + 0.5 })).toBe(
+      true
+    );
+  });
+
+  it.each(places)('counts the same pixels at %i, %i as anywhere', (x, y) => {
+    const boundingBox = { left: x - 8.5, top: y - 8.5, width: 18, height: 18 };
+    const pixels = new Array(18 * 18).fill(1);
+    const { count } = calculateFreehandStatistics(
+      pixels,
+      boundingBox,
+      diamondAt(x, y)
+    );
+
+    // Points half a pixel off the middle with |dx| + |dy| < 8.25
+    expect(count).toBe(144);
+  });
+});
+
 describe('freehandArea.js', function() {
   // A unit square
   const dataHandles = [
